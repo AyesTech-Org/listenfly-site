@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>ListenFly – Tarayıcıda AI ses ölçümü</title>
+<script>if (localStorage.getItem('lf-coi') === '1') document.write('<script src="coi-serviceworker.js"><\/script>');</script>
+<style>
+  :root { color-scheme: light dark; --ac: #6d4aff; }
+  body { font: 15px/1.45 -apple-system, system-ui, sans-serif; margin: 0 auto; max-width: 760px; padding: 16px; }
+  h1 { font-size: 1.3rem; margin: .2em 0 .4em; }
+  .card { border: 1px solid #8884; border-radius: 12px; padding: 12px 14px; margin: 12px 0; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  button { font: inherit; padding: 8px 12px; border-radius: 10px; border: 1px solid #8886; background: transparent; cursor: pointer; }
+  button.primary { background: var(--ac); color: #fff; border-color: var(--ac); }
+  button:disabled { opacity: .45; cursor: default; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 6px 4px; border-bottom: 1px solid #8883; vertical-align: top; }
+  .good { color: #12a150; font-weight: 600; } .bad { color: #d33; font-weight: 600; } .mid { color: #c80; font-weight: 600; }
+  small, .muted { color: #888; }
+  code { font-size: 12px; }
+  #log { white-space: pre-wrap; font: 12px ui-monospace, monospace; max-height: 160px; overflow: auto; }
+</style>
+</head>
+<body>
+<h1>Tarayıcıda AI ses ölçümü</h1>
+<p class="muted">ListenFly'ın telefonda kullandığı AI seslerin tarayıcıda ne kadar hızlı çalıştığını ölçer. Modeller ilk seferde indirilir (Wi-Fi önerilir), sonra tarayıcı önbelleğinden gelir. Metin cihazından çıkmaz.</p>
+
+<div class="card">
+  <div class="row"><b>Cihaz:</b> <span id="env" class="muted"></span></div>
+  <div class="row" style="margin-top:8px">
+    <label><input type="radio" name="dev" value="wasm" checked> WebAssembly (CPU)</label>
+    <label><input type="radio" name="dev" value="webgpu" id="gpuOpt"> WebGPU</label>
+  </div>
+  <div class="row" style="margin-top:8px">
+    <label><input type="checkbox" id="coi"> Çoklu iş parçacığı (deneysel, sayfayı yeniler)</label>
+  </div>
+</div>
+
+<div class="card">
+  <div class="row" id="buttons"></div>
+  <div class="row" style="margin-top:10px">
+    <button class="primary" id="all">Hepsini sırayla ölç</button>
+    <button id="copy">Sonuçları kopyala</button>
+  </div>
+  <div id="status" class="muted" style="margin-top:8px"></div>
+</div>
+
+<div class="card">
+  <table>
+    <thead><tr><th>Ses</th><th>Arka uç</th><th>Yükleme</th><th>İlk ses</th><th>Hız (RTF)</th><th>Ses süresi</th><th></th></tr></thead>
+    <tbody id="results"></tbody>
+  </table>
+  <p class="muted" style="margin-bottom:0"><b>RTF</b> = üretim süresi ÷ ses süresi. <span class="good">0,5 altı</span> rahat, <span class="mid">0,5–1</span> sınırda (önden üretimle yetişir), <span class="bad">1 üstü</span> dinlerken yetişmez. <b>İlk ses</b>: ilk cümlenin hazır olma süresi.</p>
+</div>
+
+<details class="card"><summary>Ayrıntılı günlük</summary><div id="log"></div></details>
+<p class="muted"><small>Modeller: Supertonic 3 int8 (OpenRAIL-M), Piper (rhasspy/piper-voices), Kokoro-82M (Apache-2.0). Supertonic yardımcı kodu: Supertone Inc. (MIT). Bu sayfa geçici bir ölçüm sayfasıdır.</small></p>
+<script type="module" src="bench.js"></script>
+</body>
+</html>
